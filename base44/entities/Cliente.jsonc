@@ -1,0 +1,30 @@
+{
+  "name": "Cliente",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome completo do cliente"
+    },
+    "telefone": {
+      "type": "string",
+      "description": "WhatsApp do cliente"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email do cliente"
+    },
+    "veiculo": {
+      "type": "string",
+      "description": "Ve\u00edculo do cliente (marca/modelo/ano)"
+    },
+    "placa": {
+      "type": "string",
+      "description": "Placa do ve\u00edculo"
+    }
+  },
+  "required": [
+    "nome",
+    "telefone"
+  ]
+}

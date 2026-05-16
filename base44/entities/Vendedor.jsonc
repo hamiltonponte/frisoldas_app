@@ -1,0 +1,41 @@
+{
+  "name": "Vendedor",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string"
+    },
+    "foto_url": {
+      "type": "string"
+    },
+    "whatsapp": {
+      "type": "string",
+      "description": "N\u00famero WhatsApp com DDI (ex: 5522...)"
+    },
+    "especialidade": {
+      "type": "string"
+    },
+    "atendimentos_pendentes": {
+      "type": "number",
+      "default": 0
+    },
+    "tempo_medio_resposta": {
+      "type": "number",
+      "description": "Tempo m\u00e9dio em minutos",
+      "default": 5
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    },
+    "avaliacao": {
+      "type": "number",
+      "description": "Nota de 0 a 5",
+      "default": 5
+    }
+  },
+  "required": [
+    "nome",
+    "whatsapp"
+  ]
+}

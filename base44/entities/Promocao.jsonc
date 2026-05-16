@@ -1,0 +1,48 @@
+{
+  "name": "Promocao",
+  "type": "object",
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "descricao": {
+      "type": "string"
+    },
+    "codigo": {
+      "type": "string"
+    },
+    "preco_de": {
+      "type": "number"
+    },
+    "preco_por": {
+      "type": "number"
+    },
+    "imagem_url": {
+      "type": "string"
+    },
+    "categoria": {
+      "type": "string",
+      "enum": [
+        "autopecas",
+        "pintura",
+        "lanternagem",
+        "baterias",
+        "acessorios",
+        "estetica"
+      ],
+      "default": "autopecas"
+    },
+    "ativa": {
+      "type": "boolean",
+      "default": true
+    },
+    "destaque": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "titulo",
+    "preco_por"
+  ]
+}

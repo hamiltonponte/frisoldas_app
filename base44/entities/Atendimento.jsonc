@@ -1,0 +1,50 @@
+{
+  "name": "Atendimento",
+  "type": "object",
+  "properties": {
+    "cliente_nome": {
+      "type": "string"
+    },
+    "cliente_telefone": {
+      "type": "string"
+    },
+    "vendedor_id": {
+      "type": "string"
+    },
+    "vendedor_nome": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "orcamento",
+        "compra"
+      ],
+      "default": "orcamento"
+    },
+    "mensagem": {
+      "type": "string"
+    },
+    "fotos_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "visualizado",
+        "respondido",
+        "concluido"
+      ],
+      "default": "pendente"
+    }
+  },
+  "required": [
+    "cliente_nome",
+    "vendedor_id",
+    "tipo"
+  ]
+}
