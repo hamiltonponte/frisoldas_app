@@ -111,8 +111,9 @@ export default function Consultar() {
     mr.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
       const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+      const audioFile = new File([blob], 'audio.webm', { type: 'audio/webm' });
       setTranscrevendo(true);
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: blob });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file: audioFile });
       const texto = await base44.integrations.Core.TranscribeAudio({ audio_url: file_url });
       const organizado = await base44.integrations.Core.InvokeLLM({
         prompt: `Organize a seguinte lista de peças de forma clara e estruturada para enviar a um vendedor de autopeças: "${texto}". Mantenha os itens em lista numerada, sem adicionar informações que não foram mencionadas.`,
