@@ -57,9 +57,16 @@ export default function CadastroModal({ onClose }) {
             <input
               type="tel"
               required
-              placeholder="WhatsApp * (ex: 22 99999-9999)"
+              placeholder="(22) 99999-9999"
               value={form.whatsapp}
-              onChange={e => setForm({ ...form, whatsapp: e.target.value })}
+              onChange={e => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 11);
+                let masked = digits;
+                if (digits.length > 0) masked = "(" + digits.slice(0, 2);
+                if (digits.length >= 3) masked += ") " + digits.slice(2, 7);
+                if (digits.length >= 8) masked += "-" + digits.slice(7, 11);
+                setForm({ ...form, whatsapp: masked });
+              }}
               className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue"
             />
           </div>
