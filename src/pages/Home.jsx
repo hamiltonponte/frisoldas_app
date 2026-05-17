@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import AppLayout from "@/components/layout/AppLayout";
 import { ChevronRight, Star, MessageCircle, Wrench, Paintbrush, Car, Shield, Clock, Award, Phone, MapPin, Zap } from "lucide-react";
 import PecasCarrossel from "@/components/home/PecasCarrossel";
-import ClubeFidelidade from "@/components/home/ClubeFidelidade";
+
 
 const categories = [
   { icon: Wrench, label: "Autopeças", color: "bg-blue-50 text-frisblue", path: "/consultar" },
@@ -24,6 +24,8 @@ export default function Home() {
   const [promocoes, setPromocoes] = useState([]);
   const [curiosidades, setCuriosidades] = useState([]);
   const [curIdx, setCurIdx] = useState(0);
+  const promoRef = useRef(null);
+  const promoIdxRef = useRef(0);
 
   useEffect(() => {
     base44.entities.Promocao.filter({ ativa: true, destaque: true }, '-created_date', 4)
@@ -48,6 +50,27 @@ export default function Home() {
   ];
 
   const displayCuriosidades = curiosidades.length > 0 ? curiosidades : defaultCuriosidades;
+
+  const defaultPromos = [
+    { titulo: "Amortecedor Dianteiro", preco_por: 129.90, preco_de: 189.90, codigo: "AM001", _img: "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?w=300&h=200&fit=crop&q=80" },
+    { titulo: "Pastilha de Freio Dianteira", preco_por: 89.90, preco_de: 130.00, codigo: "PF002", _img: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=200&fit=crop&q=80" },
+    { titulo: "Filtro de Ar", preco_por: 34.90, preco_de: 55.00, codigo: "FA003", _img: "https://images.unsplash.com/photo-1609618486664-a8afc54a2e37?w=300&h=200&fit=crop&q=80" },
+    { titulo: "Filtro de Óleo Universal", preco_por: 29.90, preco_de: 45.00, codigo: "FO004", _img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=200&fit=crop&q=80" },
+    { titulo: "Tinta Automotiva 900ml", preco_por: 119.90, preco_de: 160.00, codigo: "TA005", _img: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=300&h=200&fit=crop&q=80" },
+  ];
+  const displayPromos = promocoes.length > 0 ? promocoes : defaultPromos;
+
+  useEffect(() => {
+    if (!displayPromos.length) return;
+    const interval = setInterval(() => {
+      promoIdxRef.current = (promoIdxRef.current + 1) % displayPromos.length;
+      if (promoRef.current) {
+        const cardWidth = promoRef.current.children[0]?.offsetWidth + 12 || 162;
+        promoRef.current.scrollTo({ left: promoIdxRef.current * cardWidth, behavior: "smooth" });
+      }
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [displayPromos.length]);
 
   return (
     <AppLayout>
@@ -126,19 +149,16 @@ export default function Home() {
               Ver todas <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
-          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            {(promocoes.length > 0 ? promocoes : [
-              { titulo: "Filtro de Óleo Universal", preco_por: 29.90, preco_de: 45.00, codigo: "FO001", categoria: "autopecas" },
-              { titulo: "Lona de Freio Dianteira", preco_por: 89.90, preco_de: 130.00, codigo: "LF002", categoria: "autopecas" },
-              { titulo: "Tinta Automotiva Base", preco_por: 119.90, preco_de: 160.00, codigo: "TA003", categoria: "pintura" },
-            ]).map((p, i) => (
+          <div ref={promoRef} className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide scroll-smooth">
+            {displayPromos.map((p, i) => (
               <div key={i} className="min-w-[150px] bg-white rounded-2xl p-3 border border-gray-100 shadow-sm flex-shrink-0">
-                <div className="bg-blue-50 rounded-xl h-16 flex items-center justify-center mb-2 overflow-hidden">
-                  {p.imagem_url ? (
-                    <img src={p.imagem_url} alt={p.titulo} className="w-full h-full object-cover rounded-xl" />
-                  ) : (
-                    <Wrench className="w-8 h-8 text-frisblue opacity-50" />
-                  )}
+                <div className="rounded-xl h-20 mb-2 overflow-hidden bg-gray-100">
+                  <img
+                    src={p.imagem_url || p._img}
+                    alt={p.titulo}
+                    className="w-full h-full object-cover"
+                    onError={e => { e.target.parentNode.style.background = "#eff6ff"; e.target.style.display = "none"; }}
+                  />
                 </div>
                 <p className="text-xs font-semibold text-gray-800 leading-tight mb-1 line-clamp-2">{p.titulo}</p>
                 {p.preco_de && <p className="text-[10px] text-gray-400 line-through">R$ {Number(p.preco_de).toFixed(2)}</p>}
@@ -168,8 +188,6 @@ export default function Home() {
           </div>
         </Link>
       </div>
-
-      <ClubeFidelidade />
 
       {/* Diferenciais */}
       <div className="px-4 mt-5">
@@ -202,12 +220,9 @@ export default function Home() {
               <p className="text-blue-200 text-[11px]">R. Jardel Hottz, 438 – Pqe. São Clemente, Nova Friburgo</p>
               <a href="https://wa.me/552225244001" target="_blank" rel="noreferrer" className="text-frisyellow text-[11px] font-bold mt-0.5 block">📱 22 2524-4001</a>
             </div>
-            <div className="bg-yellow-400/20 border border-yellow-400/40 rounded-xl p-2.5">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="text-frisyellow text-sm">🚧</span>
-                <p className="font-bold text-xs text-frisyellow">Em Breve – Cordeiro!</p>
-              </div>
-              <p className="text-blue-100 text-[11px]">Nova unidade Frisoldas chegando em Cordeiro – RJ. Fique ligado!</p>
+            <div className="bg-white/10 rounded-xl p-2.5">
+              <p className="font-semibold text-xs">🚧 Em Breve – Cordeiro!</p>
+              <p className="text-blue-200 text-[11px]">Nova unidade Frisoldas chegando em Cordeiro – RJ. Fique ligado!</p>
             </div>
           </div>
           <div className="mt-3 text-center">
