@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import AppLayout from "@/components/layout/AppLayout";
 import { ChevronRight, Star, MessageCircle, Wrench, Paintbrush, Car, Shield, Clock, Award, Phone, MapPin, Zap } from "lucide-react";
+import PecasCarrossel from "@/components/home/PecasCarrossel";
+import ClubeFidelidade from "@/components/home/ClubeFidelidade";
 
 const categories = [
   { icon: Wrench, label: "Autopeças", color: "bg-blue-50 text-frisblue", path: "/consultar" },
@@ -34,7 +36,7 @@ export default function Home() {
     if (curiosidades.length === 0) return;
     const interval = setInterval(() => {
       setCurIdx(i => (i + 1) % curiosidades.length);
-    }, 5000);
+    }, 9000);
     return () => clearInterval(interval);
   }, [curiosidades]);
 
@@ -101,17 +103,19 @@ export default function Home() {
 
       {/* Curiosidade Rotativa */}
       <div className="mx-4 mt-4">
-        <div className="frisoldas-gradient rounded-2xl p-4 text-white min-h-[90px] relative overflow-hidden">
-          <div className="absolute top-2 right-3 text-[10px] text-blue-200 font-medium uppercase tracking-widest">💡 Você Sabia?</div>
-          <h3 className="font-bold text-base mt-4 mb-1">{displayCuriosidades[curIdx % displayCuriosidades.length]?.titulo}</h3>
-          <p className="text-blue-100 text-xs leading-relaxed">{displayCuriosidades[curIdx % displayCuriosidades.length]?.conteudo}</p>
-          <div className="flex gap-1 mt-3">
+        <div className="frisoldas-gradient rounded-2xl p-5 text-white min-h-[130px] relative overflow-hidden">
+          <div className="absolute top-3 right-3 text-[10px] text-blue-200 font-medium uppercase tracking-widest">💡 Você Sabia?</div>
+          <h3 className="font-bold text-lg mt-5 mb-2 leading-snug">{displayCuriosidades[curIdx % displayCuriosidades.length]?.titulo}</h3>
+          <p className="text-blue-100 text-sm leading-relaxed">{displayCuriosidades[curIdx % displayCuriosidades.length]?.conteudo}</p>
+          <div className="flex gap-1.5 mt-4">
             {displayCuriosidades.slice(0, 5).map((_, i) => (
-              <div key={i} className={`h-1 rounded-full transition-all ${i === curIdx % displayCuriosidades.length ? 'w-4 bg-white' : 'w-1 bg-white/40'}`} />
+              <div key={i} className={`h-1.5 rounded-full transition-all ${i === curIdx % displayCuriosidades.length ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`} />
             ))}
           </div>
         </div>
       </div>
+
+      <PecasCarrossel />
 
       {/* Promoções destaque */}
       {(promocoes.length > 0 || true) && (
@@ -164,6 +168,8 @@ export default function Home() {
           </div>
         </Link>
       </div>
+
+      <ClubeFidelidade />
 
       {/* Diferenciais */}
       <div className="px-4 mt-5">
