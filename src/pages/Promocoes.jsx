@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import AppLayout from "@/components/layout/AppLayout";
 import FrisHeader from "@/components/shared/FrisHeader";
-import { Tag, Wrench, Paintbrush, Car, Zap, Star, Search } from "lucide-react";
+import { Tag, Wrench, Paintbrush, Car, Zap, Star, Search, ShoppingCart, Check } from "lucide-react";
+import { addCarrinho } from "@/lib/carrinho";
 
 const categorias = [
   { id: "todos", label: "Todos" },
@@ -34,6 +35,29 @@ const defaultPromocoes = [
   { titulo: "Faixa de Borracha Porta", descricao: "Universal todos os modelos", preco_por: 49.90, preco_de: 70.00, codigo: "FB008", categoria: "acessorios" },
 ];
 
+function AddCartButton({ item }) {
+  const [added, setAdded] = useState(false);
+
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    addCarrinho(item);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  };
+
+  return (
+    <button
+      onClick={handleAdd}
+      className={`mt-2 w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+        added ? "bg-green-500 text-white" : "bg-frisblue text-white hover:bg-frisblue/90"
+      }`}
+    >
+      {added ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
+      {added ? "Adicionado!" : "Adicionar"}
+    </button>
+  );
+}
+
 export default function Promocoes() {
   const [promocoes, setPromocoes] = useState([]);
   const [catAtiva, setCatAtiva] = useState("todos");
@@ -59,41 +83,22 @@ export default function Promocoes() {
       <FrisHeader title="Promoções do Dia" subtitle="Ofertas atualizadas diariamente" />
 
       <div className="px-4 py-4">
-        {/* Busca */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            value={busca}
-            onChange={e => setBusca(e.target.value)}
-            placeholder="Buscar por nome ou código..."
-            className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue"
-          />
+          <input type="text" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por nome ou código..." className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue" />
         </div>
 
-        {/* Categorias */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {categorias.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setCatAtiva(cat.id)}
-              className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                catAtiva === cat.id
-                  ? 'bg-frisblue text-white shadow-md'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
+            <button key={cat.id} onClick={() => setCatAtiva(cat.id)} className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${catAtiva === cat.id ? 'bg-frisblue text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               {cat.label}
             </button>
           ))}
         </div>
 
-        {/* Grid de Promoções */}
         {loading ? (
           <div className="grid grid-cols-2 gap-3">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="bg-gray-100 rounded-2xl h-48 animate-pulse" />
-            ))}
+            {[...Array(4)].map((_, i) => <div key={i} className="bg-gray-100 rounded-2xl h-56 animate-pulse" />)}
           </div>
         ) : (
           <>
@@ -105,29 +110,16 @@ export default function Promocoes() {
                 return (
                   <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                     <div className="bg-gradient-to-br from-blue-50 to-blue-100 h-28 flex items-center justify-center relative">
-                      {p.imagem_url ? (
-                        <img src={p.imagem_url} alt={p.titulo} className="w-full h-full object-cover" />
-                      ) : (
-                        <Icon className="w-12 h-12 text-frisblue/30" />
-                      )}
-                      {desc && (
-                        <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-lg">
-                          -{desc}%
-                        </div>
-                      )}
+                      {p.imagem_url ? <img src={p.imagem_url} alt={p.titulo} className="w-full h-full object-cover" /> : <Icon className="w-12 h-12 text-frisblue/30" />}
+                      {desc && <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-lg">-{desc}%</div>}
                     </div>
                     <div className="p-3">
                       <p className="text-xs font-bold text-gray-800 leading-tight mb-1 line-clamp-2">{p.titulo}</p>
                       {p.descricao && <p className="text-[10px] text-gray-400 mb-1.5 line-clamp-1">{p.descricao}</p>}
                       {p.preco_de && <p className="text-[10px] text-gray-400 line-through">R$ {Number(p.preco_de).toFixed(2)}</p>}
                       <p className="text-frisblue font-black text-base">R$ {Number(p.preco_por).toFixed(2)}</p>
-                      {p.codigo && (
-                        <div className="mt-1.5 flex items-center gap-1">
-                          <span className="bg-gray-100 text-gray-600 text-[9px] font-mono px-2 py-0.5 rounded-md">
-                            Cód: {p.codigo}
-                          </span>
-                        </div>
-                      )}
+                      {p.codigo && <span className="bg-gray-100 text-gray-600 text-[9px] font-mono px-2 py-0.5 rounded-md mt-1 inline-block">Cód: {p.codigo}</span>}
+                      <AddCartButton item={p} />
                     </div>
                   </div>
                 );

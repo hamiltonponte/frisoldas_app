@@ -196,6 +196,13 @@ export default function Home() {
               <p className="text-blue-200 text-[11px]">R. Jardel Hottz, 438 – Pqe. São Clemente, Nova Friburgo</p>
               <a href="https://wa.me/552225244001" target="_blank" rel="noreferrer" className="text-frisyellow text-[11px] font-bold mt-0.5 block">📱 22 2524-4001</a>
             </div>
+            <div className="bg-yellow-400/20 border border-yellow-400/40 rounded-xl p-2.5">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <span className="text-frisyellow text-sm">🚧</span>
+                <p className="font-bold text-xs text-frisyellow">Em Breve – Cordeiro!</p>
+              </div>
+              <p className="text-blue-100 text-[11px]">Nova unidade Frisoldas chegando em Cordeiro – RJ. Fique ligado!</p>
+            </div>
           </div>
           <div className="mt-3 text-center">
             <p className="text-blue-200 text-[10px]">Segunda a Sexta: 08h – 18h · Sábado: 08h – 13h</p>

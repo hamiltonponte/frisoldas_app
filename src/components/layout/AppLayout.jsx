@@ -1,6 +1,10 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Tag, Paintbrush, ShoppingBag, User } from "lucide-react";
-// eslint-disable-next-line no-unused-vars
+import { Home, Tag, Paintbrush, ShoppingBag, User, ShoppingCart } from "lucide-react";
+import { getClienteLocal } from "@/lib/clienteStorage";
+import { getCarrinhoCount } from "@/lib/carrinho";
+import CadastroModal from "@/components/cadastro/CadastroModal";
+import CarrinhoDrawer from "@/components/carrinho/CarrinhoDrawer";
 
 const navItems = [
   { path: "/", icon: Home, label: "Início" },
@@ -12,10 +16,45 @@ const navItems = [
 
 export default function AppLayout({ children }) {
   const location = useLocation();
+  const [showCadastro, setShowCadastro] = useState(false);
+  const [showCarrinho, setShowCarrinho] = useState(false);
+  const [carrinhoCount, setCarrinhoCount] = useState(0);
+
+  useEffect(() => {
+    const cliente = getClienteLocal();
+    if (!cliente) {
+      setShowCadastro(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const update = () => setCarrinhoCount(getCarrinhoCount());
+    update();
+    window.addEventListener("carrinho_updated", update);
+    return () => window.removeEventListener("carrinho_updated", update);
+  }, []);
+
+  const handleCadastroClose = (cliente) => {
+    setShowCadastro(false);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
+      {/* Carrinho flutuante */}
+      {carrinhoCount > 0 && (
+        <button
+          onClick={() => setShowCarrinho(true)}
+          className="fixed bottom-24 right-4 z-40 frisoldas-gradient text-white rounded-full w-14 h-14 flex items-center justify-center shadow-xl"
+        >
+          <ShoppingCart className="w-6 h-6" />
+          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-black rounded-full w-5 h-5 flex items-center justify-center">
+            {carrinhoCount > 9 ? "9+" : carrinhoCount}
+          </span>
+        </button>
+      )}
+
       {children}
+
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg">
         <div className="flex items-center justify-around px-2 py-2 max-w-md mx-auto">
@@ -26,23 +65,20 @@ export default function AppLayout({ children }) {
                 key={path}
                 to={path}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
-                  active
-                    ? "text-frisblue"
-                    : "text-gray-400 hover:text-frisblue"
+                  active ? "text-frisblue" : "text-gray-400 hover:text-frisblue"
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? "stroke-2" : "stroke-1.5"}`} />
-                <span className={`text-[10px] font-medium ${active ? "font-bold" : ""}`}>
-                  {label}
-                </span>
-                {active && (
-                  <div className="w-1 h-1 rounded-full bg-frisblue mt-0.5" />
-                )}
+                <span className={`text-[10px] font-medium ${active ? "font-bold" : ""}`}>{label}</span>
+                {active && <div className="w-1 h-1 rounded-full bg-frisblue mt-0.5" />}
               </Link>
             );
           })}
         </div>
       </nav>
+
+      {showCadastro && <CadastroModal onClose={handleCadastroClose} />}
+      {showCarrinho && <CarrinhoDrawer onClose={() => setShowCarrinho(false)} />}
     </div>
   );
 }

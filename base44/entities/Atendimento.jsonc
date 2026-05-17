@@ -8,6 +8,12 @@
     "cliente_telefone": {
       "type": "string"
     },
+    "cliente_email": {
+      "type": "string"
+    },
+    "cliente_endereco": {
+      "type": "string"
+    },
     "vendedor_id": {
       "type": "string"
     },
@@ -22,8 +28,22 @@
       ],
       "default": "orcamento"
     },
+    "modalidade_entrega": {
+      "type": "string",
+      "enum": [
+        "entrega",
+        "retirada"
+      ],
+      "default": "retirada"
+    },
     "mensagem": {
       "type": "string"
+    },
+    "itens_carrinho": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
     },
     "fotos_urls": {
       "type": "array",
@@ -40,6 +60,14 @@
         "concluido"
       ],
       "default": "pendente"
+    },
+    "visualizado_em": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "avaliado": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

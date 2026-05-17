@@ -3,24 +3,25 @@
   "type": "object",
   "properties": {
     "nome": {
-      "type": "string",
-      "description": "Nome completo do cliente"
-    },
-    "telefone": {
-      "type": "string",
-      "description": "WhatsApp do cliente"
+      "type": "string"
     },
     "email": {
-      "type": "string",
-      "description": "Email do cliente"
+      "type": "string"
+    },
+    "telefone": {
+      "type": "string"
+    },
+    "whatsapp": {
+      "type": "string"
+    },
+    "endereco": {
+      "type": "string"
     },
     "veiculo": {
-      "type": "string",
-      "description": "Ve\u00edculo do cliente (marca/modelo/ano)"
+      "type": "string"
     },
     "placa": {
-      "type": "string",
-      "description": "Placa do ve\u00edculo"
+      "type": "string"
     }
   },
   "required": [

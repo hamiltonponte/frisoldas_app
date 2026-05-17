@@ -2,15 +2,17 @@ import { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import AppLayout from "@/components/layout/AppLayout";
 import FrisHeader from "@/components/shared/FrisHeader";
-import { ChevronRight, Star, Clock, MessageCircle, ShoppingCart, Mic, MicOff, Camera, X, Send, CheckCircle, Users } from "lucide-react";
+import AvaliacaoModal from "@/components/avaliacao/AvaliacaoModal";
+import { ChevronRight, Star, Clock, MessageCircle, Mic, MicOff, Camera, X, Send, CheckCircle, Users } from "lucide-react";
+import { getClienteLocal } from "@/lib/clienteStorage";
 
 function VendedorCard({ vendedor, onSelect }) {
   const stars = Math.round(vendedor.avaliacao || 5);
-  const tempoStr = vendedor.tempo_medio_resposta
+  const tempoStr = vendedor.tempo_medio_resposta && vendedor.tempo_medio_resposta > 0
     ? vendedor.tempo_medio_resposta < 60
-      ? `~${vendedor.tempo_medio_resposta}min`
+      ? `~${Math.round(vendedor.tempo_medio_resposta)}min`
       : `~${Math.round(vendedor.tempo_medio_resposta / 60)}h`
-    : "~5min";
+    : "Novo";
 
   return (
     <button
@@ -26,15 +28,11 @@ function VendedorCard({ vendedor, onSelect }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-bold text-gray-800 text-sm truncate">{vendedor.nome}</p>
-        {vendedor.especialidade && (
-          <p className="text-xs text-gray-500 truncate">{vendedor.especialidade}</p>
-        )}
-        <div className="flex items-center gap-2 mt-1">
-          <div className="flex items-center gap-0.5">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className={`w-3 h-3 ${i < stars ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`} />
-            ))}
-          </div>
+        <div className="flex items-center gap-0.5 mt-1">
+          {[...Array(5)].map((_, i) => (
+            <Star key={i} className={`w-3 h-3 ${i < stars ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`} />
+          ))}
+          <span className="text-[10px] text-gray-400 ml-1">({Number(vendedor.avaliacao || 5).toFixed(1)})</span>
         </div>
       </div>
       <div className="flex-shrink-0 text-right">
@@ -53,8 +51,13 @@ function VendedorCard({ vendedor, onSelect }) {
 }
 
 export default function Consultar() {
-  const [step, setStep] = useState("cadastro"); // cadastro | vendedores | tipo | mensagem | aguardo
-  const [cliente, setCliente] = useState({ nome: "", telefone: "", veiculo: "" });
+  const [step, setStep] = useState("cadastro");
+  const clienteLocal = getClienteLocal();
+  const [cliente, setCliente] = useState({
+    nome: clienteLocal?.nome || "",
+    telefone: clienteLocal?.whatsapp || "",
+    veiculo: ""
+  });
   const [vendedores, setVendedores] = useState([]);
   const [vendedorSelecionado, setVendedorSelecionado] = useState(null);
   const [tipoConsulta, setTipoConsulta] = useState(null);
@@ -63,21 +66,26 @@ export default function Consultar() {
   const [gravando, setGravando] = useState(false);
   const [transcrevendo, setTranscrevendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [atendimentoCriado, setAtendimentoCriado] = useState(null);
+  const [showAvaliacao, setShowAvaliacao] = useState(false);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (step === "vendedores") {
+      // Ordena por tempo_medio_resposta (0 = sem dados = vai pro fim), depois por avaliacao desc
       base44.entities.Vendedor.filter({ ativo: true }, 'atendimentos_pendentes', 20)
-        .then(setVendedores)
-        .catch(() => {
-          setVendedores([
-            { id: "1", nome: "Douglas Guimarães", especialidade: "Autopeças em Geral", atendimentos_pendentes: 1, tempo_medio_resposta: 5, avaliacao: 5, whatsapp: "552225244000" },
-            { id: "2", nome: "Carlos Alberto", especialidade: "Pintura & Lanternagem", atendimentos_pendentes: 3, tempo_medio_resposta: 8, avaliacao: 5, whatsapp: "552225244000" },
-            { id: "3", nome: "Felipe Bezerra", especialidade: "Baterias & Elétrica", atendimentos_pendentes: 0, tempo_medio_resposta: 3, avaliacao: 5, whatsapp: "552225244001" },
-          ]);
-        });
+        .then(vs => {
+          const sorted = vs.sort((a, b) => {
+            const ta = a.tempo_medio_resposta || 9999;
+            const tb = b.tempo_medio_resposta || 9999;
+            if (ta !== tb) return ta - tb;
+            return (b.avaliacao || 5) - (a.avaliacao || 5);
+          });
+          setVendedores(sorted);
+        })
+        .catch(() => setVendedores([]));
     }
   }, [step]);
 
@@ -137,7 +145,7 @@ export default function Consultar() {
     if (!mensagem.trim() && fotos.length === 0) return;
     setEnviando(true);
 
-    await base44.entities.Atendimento.create({
+    const atendimento = await base44.entities.Atendimento.create({
       cliente_nome: cliente.nome,
       cliente_telefone: cliente.telefone,
       vendedor_id: vendedorSelecionado.id,
@@ -148,12 +156,12 @@ export default function Consultar() {
       status: "pendente",
     });
 
-    // Incrementa atendimentos pendentes do vendedor
+    setAtendimentoCriado(atendimento);
+
     base44.entities.Vendedor.update(vendedorSelecionado.id, {
       atendimentos_pendentes: (vendedorSelecionado.atendimentos_pendentes || 0) + 1
     }).catch(() => {});
 
-    // Monta mensagem WhatsApp
     const emoji = tipoConsulta === "orcamento" ? "💰" : "🛒";
     const tipo = tipoConsulta === "orcamento" ? "ORÇAMENTO" : "COMPRA";
     let waMsg = `${emoji} *CONSULTA DE ${tipo} - Frisoldas App*\n\n`;
@@ -164,8 +172,7 @@ export default function Consultar() {
     if (fotos.length > 0) waMsg += `\n\n📷 *Fotos anexadas:* ${fotos.length} imagem(ns) enviada(s)`;
 
     const waNum = vendedorSelecionado.whatsapp?.replace(/\D/g, "") || "552225244000";
-    const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
-    window.open(waUrl, "_blank");
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`, "_blank");
 
     setEnviando(false);
     setStep("aguardo");
@@ -175,7 +182,7 @@ export default function Consultar() {
     <AppLayout>
       <FrisHeader
         title={step === "cadastro" ? "Consultar Peça" : step === "vendedores" ? "Escolha seu Consultor" : step === "tipo" ? "Tipo de Consulta" : step === "mensagem" ? "Sua Solicitação" : "Aguardando..."}
-        subtitle={step === "cadastro" ? "Atendimento direto pelo WhatsApp" : step === "vendedores" ? "Consultores treinados e dedicados" : undefined}
+        subtitle={step === "cadastro" ? "Atendimento direto pelo WhatsApp" : step === "vendedores" ? "Mais rápidos aparecem primeiro" : undefined}
       />
 
       <div className="px-4 py-5 max-w-lg mx-auto">
@@ -189,35 +196,15 @@ export default function Consultar() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Seu Nome *</label>
-              <input
-                type="text"
-                required
-                value={cliente.nome}
-                onChange={e => setCliente({ ...cliente, nome: e.target.value })}
-                placeholder="Nome completo"
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue"
-              />
+              <input type="text" required value={cliente.nome} onChange={e => setCliente({ ...cliente, nome: e.target.value })} placeholder="Nome completo" className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">WhatsApp *</label>
-              <input
-                type="tel"
-                required
-                value={cliente.telefone}
-                onChange={e => setCliente({ ...cliente, telefone: e.target.value })}
-                placeholder="(22) 99999-9999"
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue"
-              />
+              <input type="tel" required value={cliente.telefone} onChange={e => setCliente({ ...cliente, telefone: e.target.value })} placeholder="(22) 99999-9999" className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Veículo (opcional)</label>
-              <input
-                type="text"
-                value={cliente.veiculo}
-                onChange={e => setCliente({ ...cliente, veiculo: e.target.value })}
-                placeholder="Ex: Chevrolet Onix 2022"
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue"
-              />
+              <input type="text" value={cliente.veiculo} onChange={e => setCliente({ ...cliente, veiculo: e.target.value })} placeholder="Ex: Chevrolet Onix 2022" className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue" />
             </div>
             <button type="submit" className="w-full frisoldas-gradient text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg hover:opacity-90 transition-all">
               <MessageCircle className="w-5 h-5" />
@@ -246,22 +233,15 @@ export default function Consultar() {
               </div>
               <div>
                 <p className="font-bold text-sm text-gray-800">{vendedorSelecionado.nome}</p>
-                <p className="text-xs text-gray-500">{vendedorSelecionado.especialidade}</p>
               </div>
             </div>
             <p className="text-sm font-semibold text-gray-700 text-center">O que você precisa?</p>
-            <button
-              onClick={() => handleTipo("orcamento")}
-              className="w-full bg-white border-2 border-frisblue rounded-2xl p-5 text-left hover:bg-blue-50 transition-all active:scale-98"
-            >
+            <button onClick={() => handleTipo("orcamento")} className="w-full bg-white border-2 border-frisblue rounded-2xl p-5 text-left hover:bg-blue-50 transition-all">
               <div className="text-2xl mb-1">💰</div>
               <p className="font-bold text-gray-800">Solicitar Orçamento</p>
               <p className="text-xs text-gray-500 mt-0.5">Receba valores e disponibilidade antes de decidir</p>
             </button>
-            <button
-              onClick={() => handleTipo("compra")}
-              className="w-full bg-white border-2 border-gray-200 rounded-2xl p-5 text-left hover:border-frisblue hover:bg-blue-50 transition-all active:scale-98"
-            >
+            <button onClick={() => handleTipo("compra")} className="w-full bg-white border-2 border-gray-200 rounded-2xl p-5 text-left hover:border-frisblue hover:bg-blue-50 transition-all">
               <div className="text-2xl mb-1">🛒</div>
               <p className="font-bold text-gray-800">Quero Comprar</p>
               <p className="text-xs text-gray-500 mt-0.5">Já sei o que preciso, quero finalizar a compra</p>
@@ -275,69 +255,38 @@ export default function Consultar() {
             <div className="bg-blue-50 rounded-xl p-3 flex items-center gap-2">
               <span className="text-lg">{tipoConsulta === "orcamento" ? "💰" : "🛒"}</span>
               <div>
-                <p className="text-xs font-semibold text-frisblue">
-                  {tipoConsulta === "orcamento" ? "Orçamento" : "Compra"} com {vendedorSelecionado?.nome}
-                </p>
+                <p className="text-xs font-semibold text-frisblue">{tipoConsulta === "orcamento" ? "Orçamento" : "Compra"} com {vendedorSelecionado?.nome}</p>
                 <p className="text-[10px] text-gray-500">Informe os itens que você precisa</p>
               </div>
             </div>
-
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Descreva os itens necessários *</label>
-              <textarea
-                value={mensagem}
-                onChange={e => setMensagem(e.target.value)}
-                placeholder={"Ex:\n1. Filtro de óleo - Chevrolet Onix 1.0\n2. Pastilha de freio dianteira\n3. Correia dentada..."}
-                rows={5}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue resize-none"
-              />
+              <textarea value={mensagem} onChange={e => setMensagem(e.target.value)} placeholder={"Ex:\n1. Filtro de óleo - Chevrolet Onix 1.0\n2. Pastilha de freio dianteira\n3. Correia dentada..."} rows={5} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-frisblue/30 focus:border-frisblue resize-none" />
             </div>
-
-            {/* Audio */}
             <div className="flex gap-2">
-              <button
-                onClick={handleGravar}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all ${
-                  gravando
-                    ? 'bg-red-500 text-white animate-pulse'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
+              <button onClick={handleGravar} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all ${gravando ? 'bg-red-500 text-white animate-pulse' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                 {gravando ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                 {gravando ? 'Parar Gravação' : transcrevendo ? 'Transcrevendo...' : 'Gravar Áudio'}
               </button>
-
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200"
-              >
+              <button onClick={() => fileInputRef.current?.click()} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">
                 <Camera className="w-4 h-4" />
                 Adicionar Foto
               </button>
               <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleFoto} className="hidden" />
             </div>
-
             {fotos.length > 0 && (
               <div className="flex gap-2 flex-wrap">
                 {fotos.map((url, i) => (
                   <div key={i} className="relative w-16 h-16 rounded-xl overflow-hidden">
                     <img src={url} alt="" className="w-full h-full object-cover" />
-                    <button
-                      onClick={() => setFotos(prev => prev.filter((_, j) => j !== i))}
-                      className="absolute top-0.5 right-0.5 bg-red-500 rounded-full w-4 h-4 flex items-center justify-center"
-                    >
+                    <button onClick={() => setFotos(prev => prev.filter((_, j) => j !== i))} className="absolute top-0.5 right-0.5 bg-red-500 rounded-full w-4 h-4 flex items-center justify-center">
                       <X className="w-2.5 h-2.5 text-white" />
                     </button>
                   </div>
                 ))}
               </div>
             )}
-
-            <button
-              onClick={handleEnviar}
-              disabled={enviando || (!mensagem.trim() && fotos.length === 0)}
-              className="w-full frisoldas-gradient text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-all"
-            >
+            <button onClick={handleEnviar} disabled={enviando || (!mensagem.trim() && fotos.length === 0)} className="w-full frisoldas-gradient text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-all">
               <Send className="w-5 h-5" />
               {enviando ? 'Enviando...' : 'Enviar pelo WhatsApp'}
             </button>
@@ -352,23 +301,40 @@ export default function Consultar() {
             </div>
             <h2 className="font-black text-xl text-gray-800">Mensagem Enviada! ✅</h2>
             <p className="text-gray-500 text-sm leading-relaxed px-4">
-              Sua consulta foi enviada para <span className="font-semibold text-gray-700">{vendedorSelecionado?.nome}</span> pelo WhatsApp. Você já será atendido em breve!
+              Sua consulta foi enviada para <span className="font-semibold text-gray-700">{vendedorSelecionado?.nome}</span> pelo WhatsApp.
             </p>
+
+            {/* Avaliação */}
+            {atendimentoCriado && !showAvaliacao && (
+              <button
+                onClick={() => setShowAvaliacao(true)}
+                className="w-full border-2 border-yellow-400 bg-yellow-50 text-yellow-700 font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 text-sm"
+              >
+                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                Avaliar Atendimento
+              </button>
+            )}
+
             <div className="frisoldas-gradient rounded-2xl p-4 text-white text-sm">
               <p className="font-bold mb-1">⏳ Enquanto você aguarda...</p>
               <p className="text-blue-100 text-xs">Confira nossas promoções do dia e novidades automotivas!</p>
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => { setStep("cadastro"); setMensagem(""); setFotos([]); setVendedorSelecionado(null); }}
-                className="flex-1 border-2 border-frisblue text-frisblue font-bold py-3 rounded-2xl text-sm hover:bg-blue-50 transition-all"
-              >
-                Nova Consulta
-              </button>
-            </div>
+            <button
+              onClick={() => { setStep("cadastro"); setMensagem(""); setFotos([]); setVendedorSelecionado(null); setAtendimentoCriado(null); setShowAvaliacao(false); }}
+              className="w-full border-2 border-frisblue text-frisblue font-bold py-3 rounded-2xl text-sm hover:bg-blue-50 transition-all"
+            >
+              Nova Consulta
+            </button>
           </div>
         )}
       </div>
+
+      {showAvaliacao && atendimentoCriado && (
+        <AvaliacaoModal
+          atendimento={atendimentoCriado}
+          onClose={() => setShowAvaliacao(false)}
+        />
+      )}
     </AppLayout>
   );
 }
