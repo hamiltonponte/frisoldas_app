@@ -1,39 +1,22 @@
-**Welcome to your Base44 project** 
+# Frisoldas — App da loja
 
-**About**
+Repositório da **Frisoldas Autopeças**. O app em uso é o **Frisoldas 1.1** (PWA independente, sem Base44).
 
-View and Edit  your app on [Base44.com](http://Base44.com) 
+## Projeto principal
 
-This project contains everything you need to run your app locally.
-
-**Edit the code in your local development environment**
-
-Any change pushed to the repo will also be reflected in the Base44 Builder.
-
-**Prerequisites:** 
-
-1. Clone the repository using the project's Git URL 
-2. Navigate to the project directory
-3. Install dependencies: `npm install`
-4. Create an `.env.local` file and set the right environment variables
-
-```
-VITE_BASE44_APP_ID=your_app_id
-VITE_BASE44_APP_BASE_URL=your_backend_url
-
-e.g.
-VITE_BASE44_APP_ID=cbef744a8545c389ef439ea6
-VITE_BASE44_APP_BASE_URL=https://my-to-do-list-81bfaad7.base44.app
+```bash
+cd frisoldas1.1
+npm install
+cd server && npm install && cd ..
+npm run dev
 ```
 
-Run the app: `npm run dev`
+Documentação: [frisoldas1.1/README.md](frisoldas1.1/README.md)
 
-**Publish your changes**
+## Referência (Base44)
 
-Open [Base44.com](http://Base44.com) and click on Publish.
+O app original exportado da plataforma Base44 está arquivado em:
 
-**Docs & Support**
+**[app referencia/](app%20referencia/)**
 
-Documentation: [https://docs.base44.com/Integrations/Using-GitHub](https://docs.base44.com/Integrations/Using-GitHub)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+Use apenas para consulta ou comparação. Não é necessário para rodar a loja no dia a dia.

@@ -1,31 +1,29 @@
-#env
+# Dependências e build
+node_modules/
+dist/
+
+# Ambiente
 .env
 .env.*
+!.env.example
 
 # Logs
-/logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# SO / IDE
+.DS_Store
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.cursor/
 
-.env
-.vite
+# Frisoldas 1.1 — API local
+frisoldas1.1/server/node_modules/
+frisoldas1.1/server/data/
+frisoldas1.1/server/uploads/
+frisoldas1.1/server/.env
+
+# App referência (legado Base44)
+app referencia/node_modules/
+app referencia/dist/
+app referencia/.env.local
