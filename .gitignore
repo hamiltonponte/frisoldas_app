@@ -25,3 +25,8 @@ frisoldas1.1/server/.env
 
 # Pasta local de referência (não versionar)
 app referencia/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frisoldasapp1",
+  "compatibility_date": "2026-05-20",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "frisoldas1.1"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
