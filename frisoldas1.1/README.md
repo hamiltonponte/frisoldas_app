@@ -1,6 +1,6 @@
-# Frisoldas 1.1 — PWA independente
+# Frisoldas 1.1 — PWA
 
-Versão **100% independente do Base44**: mesmo app da loja (promoções, consulta WhatsApp, carrinho, admin) com **API própria** (Node.js + SQLite).
+App da loja (promoções, consulta WhatsApp, carrinho, painel admin) com **API própria** (Node.js + SQLite).
 
 ## Estrutura
 
@@ -63,17 +63,8 @@ Modal com **nome, e-mail e WhatsApp**. O ID no banco é gerado pelo telefone (`c
 
 ## GitHub (deploy e painel)
 
-Veja [docs/GITHUB-DEPLOY.md](docs/GITHUB-DEPLOY.md) e o workflow `.github/workflows/build.yml`.
+Veja [docs/GITHUB-DEPLOY.md](docs/GITHUB-DEPLOY.md) e o workflow na raiz do repositório (`.github/workflows/build.yml`).
 
 ## QR code
 
 Após publicar em um domínio HTTPS, gere um QR apontando para a URL do app (ex.: `https://seusite.com`).
-
-## Diferenças em relação ao projeto Base44
-
-| Item | Base44 (pasta pai) | Frisoldas 1.1 |
-|------|-------------------|---------------|
-| Backend | Plataforma Base44 | API própria |
-| Banco | Nuvem Base44 | SQLite local |
-| Auth | OAuth Base44 | E-mail/senha JWT |
-| Áudio/LLM | Core integrations | Upload local + organização de texto; voz via navegador quando disponível |

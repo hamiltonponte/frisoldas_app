@@ -23,7 +23,5 @@ frisoldas1.1/server/data/
 frisoldas1.1/server/uploads/
 frisoldas1.1/server/.env
 
-# App referência (legado Base44)
-app referencia/node_modules/
-app referencia/dist/
-app referencia/.env.local
+# Pasta local de referência (não versionar)
+app referencia/
