@@ -1,0 +1,36 @@
+name: Build Frisoldas
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frisoldas1.1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frisoldas1.1/package-lock.json
+
+      - name: Install frontend
+        run: npm ci
+
+      - name: Install server
+        run: npm ci --prefix server
+
+      - name: Build PWA
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
