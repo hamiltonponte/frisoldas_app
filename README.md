@@ -2,6 +2,8 @@
 
 Repositório da **Frisoldas Autopeças**. O app em uso é o **Frisoldas 1.1** (PWA independente, sem Base44).
 
+**GitHub:** [github.com/hamiltonponte/frisoldas_app](https://github.com/hamiltonponte/frisoldas_app)
+
 ## Projeto principal
 
 ```bash
